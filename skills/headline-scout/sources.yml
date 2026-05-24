@@ -1,0 +1,94 @@
+# Source pool for headline-scout.
+# Each entry can declare one or more `rss` feeds (preferred) and an optional
+# `lightpanda` fallback that runs only when RSS yields nothing or summaries
+# are truncated. The `category_bias` is a soft hint for the editor — it does
+# NOT force category assignment, it just nudges the scorer.
+
+sources:
+  - key: ft
+    label: Financial Times
+    lang: en
+    rss:
+      - https://www.ft.com/rss/home
+      - https://www.ft.com/rss/world
+      - https://www.ft.com/opinion?format=rss
+    lightpanda:
+      enabled: true
+      url: https://www.ft.com/world
+      selector: "a[data-trackable='heading-link']"
+    category_bias: [dünya, ekonomi, siyaset]
+
+  - key: lesswrong
+    label: LessWrong
+    lang: en
+    rss:
+      - https://www.lesswrong.com/feed.xml
+    lightpanda:
+      enabled: false
+    category_bias: [teknoloji, bilim, felsefe]
+    # LessWrong RSS already contains full post bodies — set with_body to true to
+    # capture them, otherwise we keep only the lead.
+    with_body: false
+
+  - key: lemonde
+    label: Le Monde
+    lang: fr
+    rss:
+      - https://www.lemonde.fr/rss/une.xml
+      - https://www.lemonde.fr/international/rss_full.xml
+      - https://www.lemonde.fr/idees/rss_full.xml
+    lightpanda:
+      enabled: true
+      url: https://www.lemonde.fr/international/
+      selector: "article h3 a"
+    category_bias: [dünya, siyaset, kültür]
+
+  - key: kommersant
+    label: Kommersant
+    lang: ru
+    rss:
+      - https://www.kommersant.ru/RSS/news.xml
+      - https://www.kommersant.ru/RSS/section-politics.xml
+      - https://www.kommersant.ru/RSS/section-world.xml
+    lightpanda:
+      enabled: true
+      url: https://www.kommersant.ru/daily
+      selector: "article h2 a"
+    category_bias: [dünya, siyaset, ekonomi]
+
+  - key: economist
+    label: The Economist
+    lang: en
+    rss:
+      - https://www.economist.com/the-world-this-week/rss.xml
+      - https://www.economist.com/leaders/rss.xml
+      - https://www.economist.com/briefing/rss.xml
+      - https://www.economist.com/finance-and-economics/rss.xml
+    lightpanda:
+      enabled: true
+      url: https://www.economist.com/weeklyedition
+      selector: "a._headline, a[data-test-id='headline-link']"
+    category_bias: [dünya, ekonomi, siyaset]
+
+  - key: guardian
+    label: The Guardian
+    lang: en
+    rss:
+      - https://www.theguardian.com/world/rss
+      - https://www.theguardian.com/commentisfree/rss
+      - https://www.theguardian.com/news/series/the-long-read/rss
+    lightpanda:
+      enabled: false
+    category_bias: [dünya, siyaset, kültür]
+
+# Global scoring weights — tune to taste.
+scoring:
+  argument_density: 0.30   # is the summary making a claim?
+  format_fit: 0.25         # does it look long-form/analysis?
+  category_fit: 0.20       # matches Reaksiyoner's category pool?
+  recency: 0.15            # last 24h gets a bonus
+  source_trust: 0.10       # FT/Economist/LeMonde slightly higher base
+
+# Window — anything older than this gets dropped unless tagged evergreen.
+since_default: 24h
+top_default: 12
